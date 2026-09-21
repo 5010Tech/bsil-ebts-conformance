@@ -48,7 +48,6 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTcPr;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTVMerge;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.STLineSpacingRule;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.STMerge;
-import org.openxmlformats.schemas.wordprocessingml.x2006.main.STOnOff;
 import org.springframework.stereotype.Service;
 
 /**
@@ -403,8 +402,8 @@ public class DocumentManager {
         spacing.setBefore(BigInteger.valueOf(0));
         spacing.setBeforeLines(BigInteger.valueOf(0));
         spacing.setLineRule(STLineSpacingRule.EXACT);
-        spacing.setAfterAutospacing(STOnOff.FALSE);
-        spacing.setBeforeAutospacing(STOnOff.FALSE);
+        spacing.setAfterAutospacing(false);
+        spacing.setBeforeAutospacing(false);
         spacing.setLine(BigInteger.valueOf(240));
         para.setAlignment(alignment);
         para.setWordWrapped(true);
@@ -601,6 +600,16 @@ public class DocumentManager {
             sheet.setColumnWidth(2, 27000);
             sheet.setColumnWidth(3, 3000);
         }
+        // See the matching fallback in generateExecutiveTableExcel: a workbook
+        // with zero sheets is treated by Excel as corrupted. Here that can
+        // happen if results.getRecords() is empty, e.g. the transaction
+        // failed to parse before any record types were produced.
+        if(workbook.getNumberOfSheets() == 0) {
+            XSSFSheet emptySheet = workbook.createSheet("No Data");
+            XSSFRow row = emptySheet.createRow(0);
+            row.createCell(0).setCellValue("No data was available for this report.");
+            emptySheet.setColumnWidth(0, 12000);
+        }
     }
     
     private void generateExecutiveTableExcel(ConformanceResults results, XSSFWorkbook workbook, boolean errorOnly) {
@@ -702,6 +711,21 @@ public class DocumentManager {
                 sheet.setColumnWidth(2, 27000);
                 sheet.setColumnWidth(3, 3000);
             }
+        }
+        // A workbook with zero sheets is not a valid .xlsx as far as Excel is
+        // concerned (it reports the file as corrupted / needs repair). That
+        // happens here whenever errorOnly is true and nothing failed -- e.g.
+        // an "Executive Error Only" export for a transaction with no
+        // violations -- since a sheet is only created above when there is at
+        // least one non-passing field to put in it. Fall back to a single
+        // placeholder sheet so the export always opens cleanly.
+        if(workbook.getNumberOfSheets() == 0) {
+            XSSFSheet emptySheet = workbook.createSheet(errorOnly ? "No Errors" : "No Data");
+            XSSFRow row = emptySheet.createRow(0);
+            row.createCell(0).setCellValue(errorOnly
+                ? "No errors were found for this transaction."
+                : "No data was available for this report.");
+            emptySheet.setColumnWidth(0, 12000);
         }
     }
 }

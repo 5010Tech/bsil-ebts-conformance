@@ -10,6 +10,7 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import mil.army.bsil.ebts.conformance.manager.ConformanceManager;
 import mil.army.bsil.ebts.conformance.model.ConformanceResults;
@@ -18,8 +19,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
-import org.apache.commons.fileupload.FileItem;
-import org.apache.commons.fileupload.disk.DiskFileItem;
 import org.apache.commons.io.FileUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamSource;
@@ -71,7 +70,7 @@ public class UserInterfaceController {
         ConformanceResults results = null;
         try {
             File file = File.createTempFile(fileName, ".xml");
-            FileUtils.writeStringToFile(file, xml);
+            FileUtils.writeStringToFile(file, xml, StandardCharsets.UTF_8);
             InputStream stream = new ByteArrayInputStream(xml.getBytes());
             results = conformanceManager.validateFile(spec, getSpecFileFromKey(spec), file, file.getName(), file.getName());
             ObjectMapper mapper = new ObjectMapper();

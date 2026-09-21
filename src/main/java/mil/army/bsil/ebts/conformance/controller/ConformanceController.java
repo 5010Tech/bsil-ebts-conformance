@@ -9,8 +9,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import mil.army.bsil.ebts.conformance.manager.ConformanceManager;
 import mil.army.bsil.ebts.conformance.manager.DocumentManager;
 import mil.army.bsil.ebts.conformance.model.ConformanceResults;
@@ -69,8 +69,8 @@ public class ConformanceController {
             byte[] bytes = null;
             if(wordDocument) {
                 bytes = documentManager.generateConformanceReport(res, engineerTable, executiveTable, errorTable);
-                response.setContentType("application/msword");
-                String fileName = res.getTransactionFileName() + "_Report.doc";
+                response.setContentType("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+                String fileName = res.getTransactionFileName() + "_Report.docx";
                 response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName +"\"");
             }
             else {
@@ -85,8 +85,8 @@ public class ConformanceController {
                     errorTableXls = true;
                 }
                 bytes = documentManager.generateConformanceReportXLS(res, engineerTableXls, executiveTableXls, errorTableXls);
-                response.setContentType("application/ms-excel");
-                String fileName = res.getTransactionFileName() + "_Report.xls";
+                response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                String fileName = res.getTransactionFileName() + "_Report.xlsx";
                 response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName +"\"");
             }
             response.getOutputStream().write(bytes);
